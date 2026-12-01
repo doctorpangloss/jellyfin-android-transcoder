@@ -1164,7 +1164,7 @@ public static class AndroidTranscode
         args.AddRange(["-i", sourceUrl ?? "{input}"]);
         if (preserveSourceTimeline)
         {
-            args.AddRange(["-avoid_negative_ts", "disabled"]);
+            args.AddRange(["-ss", command.SeekBeforeInput!, "-output_ts_offset", command.SeekBeforeInput!, "-avoid_negative_ts", "disabled"]);
         }
         AddPreservedVideoMap(args, command);
         AddPreservedOutputOptions(args, command);
@@ -1258,7 +1258,12 @@ public static class AndroidTranscode
                 args.Add(option);
                 if (OptionTakesValue(option) && i + 1 < command.InputOptions.Count)
                 {
-                    args.Add(command.InputOptions[++i]);
+                    var value = command.InputOptions[++i];
+                    if (seekHandledBySourceUrl && (option == "-analyzeduration" || option == "-probesize"))
+                    {
+                        value = "5000000";
+                    }
+                    args.Add(value);
                 }
             }
         }

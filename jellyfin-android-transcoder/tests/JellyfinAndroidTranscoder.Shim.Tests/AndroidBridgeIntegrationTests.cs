@@ -933,11 +933,14 @@ JSON
         Assert.Equal(0, exitCode);
         var request = await android.GetSingleRequest();
         var remoteArgs = JsonSerializer.Deserialize<string[]>(request.RemoteArgs) ?? [];
-        AssertOption(remoteArgs, "-analyzeduration", "200M");
-        AssertOption(remoteArgs, "-probesize", "1G");
+        AssertOption(remoteArgs, "-analyzeduration", "5000000");
+        AssertOption(remoteArgs, "-probesize", "5000000");
         Assert.Contains("\"-i\",\"http://jellyfin.example.test/AndroidTranscoder/Source/", request.RemoteArgs);
         Assert.Contains("ss=00%3A00%3A30.000", request.RemoteArgs);
         Assert.DoesNotContain("\"-ss\",\"00:00:30.000\",\"-i\",\"http://jellyfin.example.test/AndroidTranscoder/Source/", request.RemoteArgs);
+        AssertOption(remoteArgs, "-ss", "00:00:30.000");
+        AssertOption(remoteArgs, "-output_ts_offset", "00:00:30.000");
+        Assert.True(IndexOf(remoteArgs, "-ss") > IndexOf(remoteArgs, "-i"), "Output seek must follow -i so pre-roll frames before the seek point are trimmed.");
         Assert.DoesNotContain("-noaccurate_seek", remoteArgs);
         AssertOption(remoteArgs, "-copyts", null);
         AssertOption(remoteArgs, "-avoid_negative_ts", "disabled");
